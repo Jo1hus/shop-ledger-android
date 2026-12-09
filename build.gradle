@@ -3,17 +3,10 @@ plugins {
 }
 
 def launcherResources = layout.buildDirectory.dir('generated/shopLedgerRes')
-def ledgerJava = layout.buildDirectory.dir('generated/shopLedgerJava')
-
 def prepareLauncher = tasks.register('prepareLauncher', Sync) {
     from 'launcher.png'
     into launcherResources.map { it.dir('drawable-nodpi') }
     rename { 'ic_launcher.png' }
-}
-
-def prepareLedgerJava = tasks.register('prepareLedgerJava', Sync) {
-    from 'ShopLedgerActivity.java', 'LedgerRules.java', 'LedgerDb.java'
-    into ledgerJava
 }
 
 android {
@@ -36,12 +29,11 @@ android {
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
-            java.setSrcDirs([ledgerJava.get().asFile])
             res.setSrcDirs([launcherResources.get().asFile])
         }
     }
 }
 
 tasks.named('preBuild') {
-    dependsOn prepareLauncher, prepareLedgerJava
+    dependsOn prepareLauncher
 }
