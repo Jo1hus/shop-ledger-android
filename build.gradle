@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application' version '8.2.2'
+}
+
+def launcherResources = layout.buildDirectory.dir('generated/shopLedgerRes')
+def prepareLauncher = tasks.register('prepareLauncher', Copy) {
+    from 'launcher.png'
+    into launcherResources.map { it.dir('drawable-nodpi') }
+    rename { 'ic_launcher.png' }
+}
+
+android {
+    namespace 'io.github.jo1hus.shopledger'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.jo1hus.shopledger'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.setSrcDirs(['.'])
+            java.include 'ShopLedgerActivity.java', 'LedgerRules.java', 'LedgerDb.java'
+            res.setSrcDirs([launcherResources.get().asFile])
+        }
+    }
+}
+
+tasks.named('preBuild') {
+    dependsOn prepareLauncher
+}
