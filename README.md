@@ -4,7 +4,7 @@ A small offline inventory and sales notebook for retailers. Add a product, recor
 
 ## Install
 
-Download the APK under **Assets** on the [Releases page](https://github.com/Jo1hus/shop-ledger-android/releases). The preview requires Android 8.0 (API 26) or later. GitHub provides the APK and a SHA-256 checksum. The preview uses debug signing and is intended for evaluation.
+Download the APK under **Assets** on the [Releases page](https://github.com/Jo1hus/shop-ledger-android/releases). The preview requires Android 8.0 (API 26) or later. GitHub provides the APK and a SHA-256 checksum. The preview uses debug signing and is intended for evaluation. Keep independent records while evaluating the preview.
 
 ## Try it
 
@@ -21,10 +21,10 @@ Use JDK 17, Gradle 8.2.1 and Android SDK Platform 34. Set `ANDROID_HOME` to the 
 
 ```sh
 gradle --no-daemon lintDebug assembleDebug
-javac --release 17 -d /tmp/shop-ledger-tests LedgerRules.java LedgerRulesTest.java
+javac --release 17 -d /tmp/shop-ledger-tests src/main/java/io/github/jo1hus/shopledger/LedgerRules.java LedgerRulesTest.java
 java -cp /tmp/shop-ledger-tests io.github.jo1hus.shopledger.LedgerRulesTest
 ```
 
-This single-module project keeps Java sources and the manifest at the repo root. Gradle packages `launcher.png` as an Android drawable. The preview is focused on inventory counts, sales records and CSV export.
+Java sources follow the Android package layout under `src/main/java`. Gradle packages `launcher.png` as the launcher drawable.
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
