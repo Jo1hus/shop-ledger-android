@@ -28,7 +28,7 @@ jobs:
           gradle-version: '8.2.1'
       - name: Test ledger rules
         run: |
-          javac --release 17 -d "$RUNNER_TEMP/ledger-tests" LedgerRules.java LedgerRulesTest.java
+          javac --release 17 -d "$RUNNER_TEMP/ledger-tests" src/main/java/io/github/jo1hus/shopledger/LedgerRules.java LedgerRulesTest.java
           java -cp "$RUNNER_TEMP/ledger-tests" io.github.jo1hus.shopledger.LedgerRulesTest
       - name: Build and lint
         run: gradle --no-daemon lintDebug assembleDebug
