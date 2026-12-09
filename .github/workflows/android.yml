@@ -1,0 +1,71 @@
+name: Android build and preview
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_preview:
+        description: Publish the tested v0.1.0 preview and APK
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2.1'
+      - name: Test ledger rules
+        run: |
+          javac --release 17 -d "$RUNNER_TEMP/ledger-tests" LedgerRules.java LedgerRulesTest.java
+          java -cp "$RUNNER_TEMP/ledger-tests" io.github.jo1hus.shopledger.LedgerRulesTest
+      - name: Build and lint
+        run: gradle --no-daemon lintDebug assembleDebug
+      - name: Verify and stage APK
+        shell: bash
+        run: |
+          shopt -s nullglob
+          apks=(build/outputs/apk/debug/*.apk)
+          test "${#apks[@]}" -eq 1
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          aapt=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -n 1)
+          "$signer" verify --verbose "${apks[0]}"
+          "$aapt" dump badging "${apks[0]}" > "$RUNNER_TEMP/apk-info.txt"
+          grep -F "package: name='io.github.jo1hus.shopledger'" "$RUNNER_TEMP/apk-info.txt"
+          grep -F "launchable-activity: name='io.github.jo1hus.shopledger.ShopLedgerActivity'" "$RUNNER_TEMP/apk-info.txt"
+          mkdir -p release
+          cp "${apks[0]}" release/Shop-Ledger-v0.1.0.apk
+          (cd release && sha256sum Shop-Ledger-v0.1.0.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shop-ledger-preview
+          path: release/
+          if-no-files-found: error
+
+  preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_preview && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: shop-ledger-preview
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v0.1.0 Shop-Ledger-v0.1.0.apk SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --title 'Shop Ledger v0.1.0 · Android preview' --notes 'Offline BDT inventory, sales history, and CSV export. Android 8.0 or later. Download the debug-signed APK from Assets and verify it with SHA256SUMS.txt before installing.'
